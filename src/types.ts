@@ -12,6 +12,9 @@ export interface RawInvoiceData {
   totalAmount: string;
   dueDate: string; // ISO format YYYY-MM-DD from source
   taxAmount: string;
+  itemDescription?: string;
+  approvedQuantity?: string;
+  approvedUnitPrice?: string;
 }
 
 export interface PaymentRecord {

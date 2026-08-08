@@ -117,19 +117,35 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({
           </div>
         </div>
 
+        {/* Item Description block */}
+        {invoice.itemDescription && (
+          <div className="bg-slate-50 p-2 rounded border border-slate-200/80 text-[10px]">
+            <p className="text-slate-400 uppercase font-bold text-[9px]">Item Description</p>
+            <p className="font-semibold text-slate-800 line-clamp-2 mt-0.5">{invoice.itemDescription}</p>
+          </div>
+        )}
+
         {/* 2-Column Attributes Matrix */}
         <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded border border-slate-200/80 text-[10px]">
+          <div>
+            <p className="text-slate-400 uppercase font-bold">Approved Qty</p>
+            <p className="font-semibold text-slate-800 font-mono mt-0.5">{invoice.approvedQuantity || 'N/A'}</p>
+          </div>
+          <div>
+            <p className="text-slate-400 uppercase font-bold">Approved Unit Price ($)</p>
+            <p className="font-semibold text-slate-800 font-mono mt-0.5">{invoice.approvedUnitPrice || 'N/A'}</p>
+          </div>
           <div>
             <p className="text-slate-400 uppercase font-bold">Due Date</p>
             <p className="font-bold text-slate-800 font-mono mt-0.5">{invoice.formattedDueDate}</p>
           </div>
           <div>
-            <p className="text-slate-400 uppercase font-bold">PO Ref</p>
-            <p className="font-semibold text-slate-800 font-mono mt-0.5 truncate">{invoice.poReference}</p>
-          </div>
-          <div>
             <p className="text-slate-400 uppercase font-bold">Tax Amount</p>
             <p className="font-semibold text-slate-800 font-mono mt-0.5">{invoice.taxAmount}</p>
+          </div>
+          <div>
+            <p className="text-slate-400 uppercase font-bold">PO Ref</p>
+            <p className="font-semibold text-slate-800 font-mono mt-0.5 truncate">{invoice.poReference}</p>
           </div>
           <div>
             <p className="text-slate-400 uppercase font-bold">GRN Ref</p>

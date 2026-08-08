@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ProcessedInvoice, UserRole } from '../types';
-import { ShieldAlert, CheckSquare, Square, X, Lock, CheckCircle2, Building2 } from 'lucide-react';
+import { ShieldAlert, CheckSquare, Square, X, CheckCircle2, Building2 } from 'lucide-react';
 
 interface MarkAsPaidModalProps {
   invoice: ProcessedInvoice | null;
@@ -77,7 +77,22 @@ export const MarkAsPaidModal: React.FC<MarkAsPaidModalProps> = ({
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            {invoice.itemDescription && (
+              <div className="pt-1">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Item Description</span>
+                <span className="font-semibold text-slate-800 text-xs block mt-0.5">{invoice.itemDescription}</span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3 text-xs pt-1">
+              <div>
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Approved Quantity</span>
+                <span className="font-bold font-mono text-slate-800">{invoice.approvedQuantity || 'N/A'}</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">Approved Unit Price ($)</span>
+                <span className="font-bold font-mono text-slate-800">{invoice.approvedUnitPrice || 'N/A'}</span>
+              </div>
               <div>
                 <span className="text-[10px] font-bold uppercase text-slate-400 block">Total Amount</span>
                 <span className="text-base font-black font-mono text-slate-900">
@@ -101,19 +116,6 @@ export const MarkAsPaidModal: React.FC<MarkAsPaidModalProps> = ({
             </div>
           </div>
 
-          {/* Authorization Officer Role Info */}
-          <div className="bg-indigo-50 border border-indigo-200 rounded p-3 flex items-center justify-between text-xs text-indigo-950">
-            <div className="flex items-center space-x-2">
-              <Lock className="w-4 h-4 text-indigo-600 flex-shrink-0" />
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-bold">Authorized Sign-off</span>
-                <span className="font-bold text-slate-900">{activeRole.name}</span>
-              </div>
-            </div>
-            <span className="bg-indigo-600 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase tracking-wider">
-              {activeRole.title}
-            </span>
-          </div>
 
           {/* Mandatory Protocols Checkbox */}
           <div className="space-y-2">

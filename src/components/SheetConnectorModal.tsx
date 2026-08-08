@@ -84,7 +84,7 @@ export const SheetConnectorModal: React.FC<SheetConnectorModalProps> = ({
               />
             </div>
             <p className="text-[11px] text-slate-500 leading-normal">
-              Target tab must be named exactly <strong className="text-slate-800">'Approved 3-Way Matches'</strong> with columns: <span className="font-mono text-slate-700">Invoice Number, PO Reference, GRN Reference, Account Number, Bank Name, Supplier Name, Total Amount, Due Date, Tax Amount</span>.
+              Target tab must be named exactly <strong className="text-slate-800">'Approved 3-Way Matches'</strong> with columns: <span className="font-mono text-slate-700">Invoice Number, PO Reference, GRN Reference, Account Number, Bank Name, Supplier Name, Total Amount, Due Date, Tax Amount, Item Description, Approved Quantity, Approved Unit Price ($)</span>.
             </p>
 
             <button
@@ -114,12 +114,12 @@ export const SheetConnectorModal: React.FC<SheetConnectorModalProps> = ({
             <div className="flex-grow border-t border-slate-200"></div>
           </div>
 
-          {/* Fallback Option to Sample Data */}
+          {/* Fallback Option to Sample Local Data */}
           <div className="bg-slate-50 border border-slate-200 rounded p-4 flex items-center justify-between">
             <div className="space-y-0.5">
               <span className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                 <Database className="w-4 h-4 text-indigo-600" />
-                Sample Dataset
+                Default Local Data
               </span>
               <p className="text-[11px] text-slate-500">
                 8 pre-validated 3-way matched supplier invoices in SG DD/MM/YYYY format.
@@ -136,7 +136,7 @@ export const SheetConnectorModal: React.FC<SheetConnectorModalProps> = ({
               }`}
             >
               {sourceType === 'sample_data' && <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />}
-              <span>{sourceType === 'sample_data' ? 'Active' : 'Load Sample'}</span>
+              <span>{sourceType === 'sample_data' ? 'Active' : 'Use Default'}</span>
             </button>
           </div>
 

@@ -11,6 +11,9 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $4,280.00",
     dueDate: "2026-08-01",
     taxAmount: "SGD $353.33",
+    itemDescription: "M12 High-Tensile Steel Hex Fasteners & Washers",
+    approvedQuantity: "100 Boxes",
+    approvedUnitPrice: "SGD $42.80",
   },
   {
     invoiceNumber: "INV-2026-0895",
@@ -22,6 +25,9 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $1,850.50",
     dueDate: "2026-08-04",
     taxAmount: "SGD $152.80",
+    itemDescription: "2-inch Seamless Galvanized Carbon Steel Pipes",
+    approvedQuantity: "50 Lengths",
+    approvedUnitPrice: "SGD $37.01",
   },
   {
     invoiceNumber: "INV-2026-0902",
@@ -33,6 +39,9 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $12,450.00",
     dueDate: "2026-08-10",
     taxAmount: "SGD $1,027.13",
+    itemDescription: "Structural I-Beams 200mm x 100mm x 12m",
+    approvedQuantity: "15 Beams",
+    approvedUnitPrice: "SGD $830.00",
   },
   {
     invoiceNumber: "INV-2026-0910",
@@ -44,6 +53,9 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $890.00",
     dueDate: "2026-08-13",
     taxAmount: "N/A",
+    itemDescription: "Heavy-Duty Sealed Ball Bearings 6205-2RS",
+    approvedQuantity: "40 Units",
+    approvedUnitPrice: "SGD $22.25",
   },
   {
     invoiceNumber: "INV-2026-0918",
@@ -55,6 +67,9 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $6,720.00",
     dueDate: "2026-08-22",
     taxAmount: "SGD $554.86",
+    itemDescription: "Kiln-Dried Structural Timber Planks 2x4 (16ft)",
+    approvedQuantity: "120 Pieces",
+    approvedUnitPrice: "SGD $56.00",
   },
   {
     invoiceNumber: "INV-2026-0925",
@@ -66,6 +81,9 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $2,310.00",
     dueDate: "2026-08-30",
     taxAmount: "SGD $190.73",
+    itemDescription: "Industrial Hard Hats & High-Vis Safety Vests Set",
+    approvedQuantity: "30 Sets",
+    approvedUnitPrice: "SGD $77.00",
   },
   {
     invoiceNumber: "INV-2026-0934",
@@ -77,6 +95,9 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $5,140.00",
     dueDate: "2026-09-18",
     taxAmount: "SGD $424.40",
+    itemDescription: "Carbide Tipped Drill Bit Sets (25-pc Box)",
+    approvedQuantity: "20 Sets",
+    approvedUnitPrice: "SGD $257.00",
   },
   {
     invoiceNumber: "INV-2026-0940",
@@ -88,5 +109,8 @@ export const SAMPLE_APPROVED_MATCHES: RawInvoiceData[] = [
     totalAmount: "SGD $3,890.00",
     dueDate: "2026-09-28",
     taxAmount: "N/A",
+    itemDescription: "Armored Copper Electrical Wiring Cables (100m Roll)",
+    approvedQuantity: "10 Rolls",
+    approvedUnitPrice: "SGD $389.00",
   }
 ];

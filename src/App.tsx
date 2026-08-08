@@ -1,14 +1,18 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { RawInvoiceData, ProcessedInvoice, PaymentRecord, UrgencyCategory, PaymentStatus, UserRole } from './types';
 import { processInvoiceData, getTodayDate } from './lib/dateUtils';
-import { Header, USER_ROLES } from './components/Header';
+import { Header } from './components/Header';
 import { UrgencySummaryBar } from './components/UrgencySummaryBar';
 import { FilterControls } from './components/FilterControls';
 import { InvoiceCard } from './components/InvoiceCard';
 import { MarkAsPaidModal } from './components/MarkAsPaidModal';
 import { SheetConnectorModal } from './components/SheetConnectorModal';
 import { OfflineSyncNotice } from './components/OfflineSyncNotice';
+import { CalendarView } from './components/CalendarView';
+import { ClearAllConfirmationModal } from './components/ClearAllConfirmationModal';
 import { Building2, Inbox, RefreshCw, FileSpreadsheet, ShieldCheck } from 'lucide-react';
+
+const DEFAULT_ROLE: UserRole = { name: 'Accounts Payable Officer', title: 'AP Officer' };
 
 const LOCAL_STORAGE_PAYMENTS_KEY = 'boon_huat_ap_payments_v1';
 const LOCAL_STORAGE_OFFLINE_QUEUE_KEY = 'boon_huat_ap_offline_queue_v1';
@@ -47,10 +51,12 @@ export default function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [syncSuccessMessage, setSyncSuccessMessage] = useState<string | null>(null);
 
-  // User Role & Modal States
-  const [activeRole, setActiveRole] = useState<UserRole>(USER_ROLES[0]);
+  // View Mode & Modal States
+  const [activeRole] = useState<UserRole>(DEFAULT_ROLE);
+  const [viewMode, setViewMode] = useState<'grid' | 'calendar'>('grid');
   const [selectedInvoiceForPayment, setSelectedInvoiceForPayment] = useState<ProcessedInvoice | null>(null);
   const [isSheetModalOpen, setIsSheetModalOpen] = useState<boolean>(false);
+  const [isClearAllModalOpen, setIsClearAllModalOpen] = useState<boolean>(false);
   const [isSubmittingPayment, setIsSubmittingPayment] = useState<boolean>(false);
 
   // Filters
@@ -212,12 +218,49 @@ export default function App() {
     fetchInvoices(spreadsheetIdOrUrl);
   };
 
-  // Switch to Sample Dataset
+  // Switch to Sample Dataset / Default
   const handleUseSampleData = () => {
     setCurrentSpreadsheetId('');
     localStorage.removeItem(LOCAL_STORAGE_SHEET_ID_KEY);
     setIsSheetModalOpen(false);
     fetchInvoices('');
+  };
+
+  // Unlink Google Sheet
+  const handleUnlinkSheet = () => {
+    setCurrentSpreadsheetId('');
+    localStorage.removeItem(LOCAL_STORAGE_SHEET_ID_KEY);
+    setSourceType('sample_data');
+    fetchInvoices('');
+    setSyncSuccessMessage('Google Sheet unlinked. Switched back to default dataset.');
+    setTimeout(() => setSyncSuccessMessage(null), 4000);
+  };
+
+  // Confirm Clear All Data
+  const handleConfirmClearAll = async () => {
+    setPayments({});
+    setOfflineQueue({});
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_PAYMENTS_KEY);
+      localStorage.removeItem(LOCAL_STORAGE_OFFLINE_QUEUE_KEY);
+    } catch (e) {
+      console.error('Error clearing local storage:', e);
+    }
+
+    if (isOnline) {
+      try {
+        await fetch('/api/payments/reset', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ invoiceNumber: 'ALL' }),
+        });
+      } catch (e) {
+        console.warn('Could not clear server storage:', e);
+      }
+    }
+
+    setSyncSuccessMessage('All local payment records cleared.');
+    setTimeout(() => setSyncSuccessMessage(null), 4000);
   };
 
   // Confirm Mark as Paid
@@ -415,8 +458,7 @@ export default function App() {
         isSyncing={isSyncing}
         onRefresh={() => fetchInvoices()}
         onOpenSheetModal={() => setIsSheetModalOpen(true)}
-        activeRole={activeRole}
-        onRoleChange={setActiveRole}
+        onUnlinkSheet={handleUnlinkSheet}
       />
 
       {/* Main Container */}
@@ -438,7 +480,7 @@ export default function App() {
           onSelectCategory={(cat) => setUrgencyFilter(cat)}
         />
 
-        {/* Search, Filter, Sort, & Tab Controls */}
+        {/* Search, Filter, Sort, & View Switcher Controls */}
         <FilterControls
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
@@ -453,68 +495,81 @@ export default function App() {
           onSortChange={setSortBy}
           unpaidCount={totalUnpaidCount}
           paidCount={totalPaidCount}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          onOpenClearAllModal={() => setIsClearAllModalOpen(true)}
         />
 
-        {/* Dashboard Title & Active Scope */}
-        <div className="flex items-center justify-between pt-1">
-          <div className="flex items-center space-x-2">
-            <h2 className="text-sm font-bold text-slate-800 tracking-tight uppercase">
-              {statusFilter === 'Unpaid'
-                ? 'Unpaid Approved Invoices'
-                : statusFilter === 'Paid'
-                ? 'Paid Payment Records'
-                : 'All Approved Invoices'}
-            </h2>
-            <span className="text-[10px] bg-slate-200 text-slate-800 font-mono px-2 py-0.5 rounded font-bold">
-              {filteredInvoices.length} {filteredInvoices.length === 1 ? 'ITEM' : 'ITEMS'}
-            </span>
-          </div>
-
-          <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider hidden sm:inline">
-            Read-only Source: <strong className="text-slate-700 font-mono">'Approved 3-Way Matches'</strong>
-          </span>
-        </div>
-
-        {/* Invoice Grid / List */}
-        {filteredInvoices.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredInvoices.map((invoice) => (
-              <InvoiceCard
-                key={invoice.invoiceNumber}
-                invoice={invoice}
-                onInitiatePayment={(inv) => setSelectedInvoiceForPayment(inv)}
-                onResetPayment={handleResetPayment}
-              />
-            ))}
-          </div>
+        {/* View Content: Calendar View vs Grid View */}
+        {viewMode === 'calendar' ? (
+          <CalendarView
+            invoices={filteredInvoices}
+            onSelectInvoice={(inv) => setSelectedInvoiceForPayment(inv)}
+          />
         ) : (
-          /* Empty State */
-          <div className="bg-white border border-slate-200 rounded p-12 text-center space-y-4 shadow-xs my-6">
-            <div className="w-12 h-12 bg-slate-100 rounded flex items-center justify-center mx-auto text-slate-400">
-              <Inbox className="w-6 h-6" />
+          <>
+            {/* Dashboard Title & Active Scope */}
+            <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center space-x-2">
+                <h2 className="text-sm font-bold text-slate-800 tracking-tight uppercase">
+                  {statusFilter === 'Unpaid'
+                    ? 'Unpaid Approved Invoices'
+                    : statusFilter === 'Paid'
+                    ? 'Paid Payment Records'
+                    : 'All Approved Invoices'}
+                </h2>
+                <span className="text-[10px] bg-slate-200 text-slate-800 font-mono px-2 py-0.5 rounded font-bold">
+                  {filteredInvoices.length} {filteredInvoices.length === 1 ? 'ITEM' : 'ITEMS'}
+                </span>
+              </div>
+
+              <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider hidden sm:inline">
+                Read-only Source: <strong className="text-slate-700 font-mono">'Approved 3-Way Matches'</strong>
+              </span>
             </div>
-            <div className="space-y-1 max-w-sm mx-auto">
-              <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
-                No Matching Invoices
-              </h3>
-              <p className="text-xs text-slate-500">
-                {statusFilter === 'Unpaid'
-                  ? 'All invoices in this view are either paid or match no search filter.'
-                  : 'No invoices match your selected filter criteria.'}
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                setSearchQuery('');
-                setUrgencyFilter('All');
-                setSupplierFilter('All');
-                setStatusFilter('Unpaid');
-              }}
-              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-widest rounded transition-colors"
-            >
-              Reset Filters
-            </button>
-          </div>
+
+            {/* Invoice Grid / List */}
+            {filteredInvoices.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredInvoices.map((invoice) => (
+                  <InvoiceCard
+                    key={invoice.invoiceNumber}
+                    invoice={invoice}
+                    onInitiatePayment={(inv) => setSelectedInvoiceForPayment(inv)}
+                    onResetPayment={handleResetPayment}
+                  />
+                ))}
+              </div>
+            ) : (
+              /* Empty State */
+              <div className="bg-white border border-slate-200 rounded p-12 text-center space-y-4 shadow-xs my-6">
+                <div className="w-12 h-12 bg-slate-100 rounded flex items-center justify-center mx-auto text-slate-400">
+                  <Inbox className="w-6 h-6" />
+                </div>
+                <div className="space-y-1 max-w-sm mx-auto">
+                  <h3 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                    No Matching Invoices
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {statusFilter === 'Unpaid'
+                      ? 'All invoices in this view are either paid or match no search filter.'
+                      : 'No invoices match your selected filter criteria.'}
+                  </p>
+                </div>
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setUrgencyFilter('All');
+                    setSupplierFilter('All');
+                    setStatusFilter('Unpaid');
+                  }}
+                  className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold uppercase tracking-widest rounded transition-colors"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            )}
+          </>
         )}
 
       </main>
@@ -557,6 +612,13 @@ export default function App() {
           isConnecting={isSyncing}
         />
       )}
+
+      {/* Clear All Confirmation Modal */}
+      <ClearAllConfirmationModal
+        isOpen={isClearAllModalOpen}
+        onClose={() => setIsClearAllModalOpen(false)}
+        onConfirmClearAll={handleConfirmClearAll}
+      />
 
     </div>
   );

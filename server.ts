@@ -160,8 +160,11 @@ app.post('/api/payments/reset', (req, res) => {
     return res.status(400).json({ success: false, error: 'Invoice number is required.' });
   }
 
-  const payments = readPaymentsStore();
-  if (payments[invoiceNumber]) {
+  let payments = readPaymentsStore();
+  if (invoiceNumber === 'ALL') {
+    payments = {};
+    writePaymentsStore(payments);
+  } else if (payments[invoiceNumber]) {
     delete payments[invoiceNumber];
     writePaymentsStore(payments);
   }
@@ -283,6 +286,9 @@ app.get('/api/sheets/data', async (req, res) => {
     const idxTotal = findIndex(['total amount', 'amount', 'total']);
     const idxDue = findIndex(['due date', 'payment due date', 'due']);
     const idxTax = findIndex(['tax amount', 'gst amount', 'tax']);
+    const idxItemDesc = findIndex(['item description', 'description', 'particulars', 'item']);
+    const idxQuantity = findIndex(['approved quantity', 'approved qty', 'quantity', 'qty']);
+    const idxUnitPrice = findIndex(['approved unit price', 'unit price', 'price/unit', 'unit price ($)', 'price']);
 
     const extractedInvoices: RawInvoiceData[] = [];
 
@@ -310,6 +316,9 @@ app.get('/api/sheets/data', async (req, res) => {
         totalAmount: getVal(idxTotal, 'Total Amount'),
         dueDate: getVal(idxDue, 'Due Date'),
         taxAmount: getVal(idxTax, 'Tax Amount'),
+        itemDescription: getVal(idxItemDesc, 'Item Description'),
+        approvedQuantity: getVal(idxQuantity, 'Approved Quantity'),
+        approvedUnitPrice: getVal(idxUnitPrice, 'Approved Unit Price ($)'),
       });
     }
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Building2, ShieldCheck, RefreshCw, FileSpreadsheet, Wifi, WifiOff, UserCheck, Pencil, Check, X } from 'lucide-react';
-import { UserRole } from '../types';
+import { Building2, ShieldCheck, RefreshCw, FileSpreadsheet, Wifi, WifiOff, Pencil, Check, X, Link2Off } from 'lucide-react';
 
 interface HeaderProps {
   companyName: string;
@@ -11,15 +10,8 @@ interface HeaderProps {
   isSyncing: boolean;
   onRefresh: () => void;
   onOpenSheetModal: () => void;
-  activeRole: UserRole;
-  onRoleChange: (role: UserRole) => void;
+  onUnlinkSheet?: () => void;
 }
-
-export const USER_ROLES: UserRole[] = [
-  { name: 'Accounts Payable Officer', title: 'AP Officer' },
-  { name: 'Finance Supervisor', title: 'Supervisor' },
-  { name: 'Authorized Manager', title: 'Manager' },
-];
 
 export const Header: React.FC<HeaderProps> = ({
   companyName,
@@ -30,10 +22,8 @@ export const Header: React.FC<HeaderProps> = ({
   isSyncing,
   onRefresh,
   onOpenSheetModal,
-  activeRole,
-  onRoleChange,
+  onUnlinkSheet,
 }) => {
-  const [showRoleDropdown, setShowRoleDropdown] = useState(false);
   const [isEditingName, setIsEditingName] = useState(false);
   const [tempName, setTempName] = useState(companyName);
 
@@ -158,18 +148,41 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* Google Sheet Source Switcher */}
-            <button
-              id="btn-google-sheet-modal"
-              onClick={onOpenSheetModal}
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded text-xs font-bold uppercase tracking-wider transition-colors"
-              title="Connect to Google Sheet"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-600" />
-              <span className="max-w-[140px] truncate">
-                {sourceType === 'google_sheets' ? 'Connected Sheet' : 'Sample Dataset'}
-              </span>
-            </button>
+            {/* Google Sheet Link & Status */}
+            {sourceType === 'google_sheets' ? (
+              <div className="flex items-center space-x-1">
+                <button
+                  id="btn-google-sheet-modal"
+                  onClick={onOpenSheetModal}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 rounded text-xs font-bold uppercase tracking-wider transition-colors"
+                  title="Google Sheet Connected"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="max-w-[130px] truncate">Connected Sheet</span>
+                </button>
+                {onUnlinkSheet && (
+                  <button
+                    id="btn-unlink-google-sheet"
+                    onClick={onUnlinkSheet}
+                    className="flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-700 border border-slate-200 hover:border-red-300 rounded text-xs font-bold uppercase tracking-wider transition-colors"
+                    title="Unlink Google Sheet"
+                  >
+                    <Link2Off className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Unlink</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                id="btn-google-sheet-modal"
+                onClick={onOpenSheetModal}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs rounded text-xs font-bold uppercase tracking-wider transition-colors"
+                title="Link a Google Sheet"
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 text-indigo-200" />
+                <span>Link Google Sheet</span>
+              </button>
+            )}
 
             {/* Refresh Data */}
             <button
@@ -181,41 +194,6 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin text-indigo-600' : ''}`} />
             </button>
-
-            {/* Active User Role Switcher */}
-            <div className="relative">
-              <button
-                id="btn-user-role-dropdown"
-                onClick={() => setShowRoleDropdown(!showRoleDropdown)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded text-xs font-bold uppercase tracking-wider transition-colors"
-              >
-                <UserCheck className="w-3.5 h-3.5 text-indigo-400" />
-                <span>{activeRole.name}</span>
-              </button>
-
-              {showRoleDropdown && (
-                <div className="absolute right-0 mt-1.5 w-60 bg-white border border-slate-200 rounded shadow-xl py-1.5 z-50 text-slate-800">
-                  <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-widest border-b border-slate-100 pb-1 mb-1">
-                    Authorized Personnel Role
-                  </div>
-                  {USER_ROLES.map((role) => (
-                    <button
-                      key={role.name}
-                      onClick={() => {
-                        onRoleChange(role);
-                        setShowRoleDropdown(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between hover:bg-slate-50 ${
-                        activeRole.name === role.name ? 'text-indigo-600 font-bold bg-slate-50' : 'text-slate-700 font-medium'
-                      }`}
-                    >
-                      <span>{role.name}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">[{role.title}]</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
 
           </div>
         </div>
