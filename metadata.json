@@ -1,0 +1,6 @@
+{
+  "name": "Accounts Payable Payment Tracking Dashboard",
+  "description": "Payment due-date tracking dashboard for Boon Huat Hardware & Supplies, fetching approved 3-way matches from Google Sheets and tracking payment statuses in Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
